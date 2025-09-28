@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Competition Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .quiz-container { background: #f9f9f9; padding: 20px; border-radius: 10px; }
+        .question { margin: 20px 0; padding: 15px; background: white; border-radius: 5px; }
+        .question h3 { color: #333; margin-bottom: 10px; }
+        .options { margin: 10px 0; }
+        .option { margin: 5px 0; }
+        .submit-btn { background: #007bff; color: white; padding: 12px 24px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .submit-btn:hover { background: #0056b3; }
+        .student-info { background: #e7f3ff; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>🎯 AI Competition Quiz</h1>
+        <div class="student-info">
+            <h3>Student Information</h3>
+            <p><strong>Student ID:</strong> {{student_id}}</p>
+            <p><strong>Name:</strong> {{student_name}}</p>
+            <p><strong>Topic:</strong> {{topic}}</p>
+            <p><strong>Time Limit:</strong> {{time_limit}} minutes</p>
+            <p><strong>Total Questions:</strong> {{question_count}}</p>
+        </div>
+        
+        <form id="quizForm">
+            <input type="hidden" name="student_id" value="{{student_id}}">
+            <input type="hidden" name="competition_id" value="{{competition_id}}">
+            
+            {{questions_html}}
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <button type="submit" class="submit-btn">Submit Quiz</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const answers = {};
+            
+            // Collect answers
+            for (let i = 1; i <= {{question_count}}; i++) {
+                const answer = formData.get('question_' + i);
+                if (answer) {
+                    answers[i] = answer;
+                }
+            }
+            
+            // Submit to API
+            fetch('http://localhost:8000/api/submit-quiz', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    student_id: formData.get('student_id'),
+                    competition_id: formData.get('competition_id'),
+                    answers: answers,
+                    submitted_at: new Date().toISOString()
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Quiz submitted successfully! Thank you for participating.');
+                    document.getElementById('quizForm').innerHTML = '<h2 style="color: green; text-align: center;">Quiz Submitted Successfully!</h2>';
+                } else {
+                    alert('Error submitting quiz: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error submitting quiz. Please try again.');
+            });
+        });
+    </script>
+</body>
+</html>
