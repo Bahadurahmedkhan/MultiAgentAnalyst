@@ -1,6 +1,7 @@
 # Environment variables and secrets
 .env
 *.env
+.env.backup
 env_example.txt
 
 # API Keys and sensitive data
